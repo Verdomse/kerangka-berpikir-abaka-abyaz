@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kerangka Berpikir &amp; Lab Virtual 3D Skripsi AbFRP — Dinding Beton (Abyaz UGM)</title>
+<style>
+  :root {
+    --navy: #074364;
+    --navy-dark: #052e46;
+    --navy-tint: #e6f0f5;
+    --green: #2F5D46;
+    --green-light: #3e7a5c;
+    --sage: #EDF1EC;
+    --slate: #F4F5FB;
+    --amber-bg: #FEF6E4;
+    --amber-hdr: #8A5300;
+    --red-bg: #FDECEA;
+    --red-txt: #9E1C1C;
+    --ink: #1E2B24;
+    --muted: #52635A;
+    --border: #D5E0DA;
+    --white: #FFFFFF;
+    --radius: 12px;
+    --shadow: 0 4px 18px rgba(7, 67, 100, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--slate);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  header.hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #0b5a82 55%, var(--green) 100%);
+    color: var(--white);
+    padding: 22px 24px 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  }
+  .hero-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin-bottom: 6px;
+  }
+  header.hero h1 {
+    margin: 0 0 4px;
+    font-size: clamp(20px, 2.5vw, 27px);
+    line-height: 1.25;
+  }
+  header.hero p {
+    margin: 0;
+    font-size: 13.5px;
+    opacity: 0.92;
+  }
+  .hero-meta {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  nav.tabs-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--white);
+    border-bottom: 2px solid var(--border);
+    box-shadow: 0 2px 10px rgba(7,67,100,0.06);
+  }
+  .tabs-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 8px 16px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    border: 1.5px solid transparent;
+    background: var(--slate);
+    color: var(--navy);
+    padding: 9px 15px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.18s ease;
+  }
+  .tab-btn:hover { background: var(--navy-tint); }
+  .tab-btn.active {
+    background: var(--navy);
+    color: var(--white);
+    box-shadow: 0 2px 8px rgba(7,67,100,0.25);
+  }
+  main {
+    max-width: 1220px;
+    margin: 20px auto 48px;
+    padding: 0 16px;
+  }
+  .tab-panel { display: none; animation: fadeIn 0.22s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .card-sage { background: var(--sage); border-color: #c5d6ca; }
+  .card-amber { background: var(--amber-bg); border-color: #ebd399; }
+  .card-navy { background: var(--navy-tint); border-color: #b9d4e3; }
+  .section-title {
+    margin: 0 0 6px;
+    color: var(--navy);
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .section-sub {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Tab 1: Flowchart */
+  .flow-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .flow-node {
+    background: var(--white);
+    border: 2px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 13px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s ease;
+    position: relative;
+  }
+  .flow-node:hover { border-color: var(--navy); transform: translateY(-2px); }
+  .flow-node.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+    box-shadow: 0 6px 16px rgba(7,67,100,0.25);
+  }
+  .flow-step {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--sage);
+    color: var(--green);
+    margin-bottom: 6px;
+  }
+  .flow-node.active .flow-step {
+    background: rgba(255,255,255,0.2);
+    color: var(--white);
+  }
+  .flow-node h4 { margin: 0 0 4px; font-size: 14px; line-height: 1.3; }
+  .flow-node p { margin: 0; font-size: 12px; opacity: 0.85; }
+  .flow-detail-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 820px) { .flow-detail-grid { grid-template-columns: 1fr; } }
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--navy-tint);
+    color: var(--navy);
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+  .pill-green { background: var(--sage); color: var(--green); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber-hdr); }
+
+  /* Tab 2: 3D Lab */
+  .lab3d-layout {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .lab3d-layout { grid-template-columns: 1fr; } }
+  .canvas-wrap {
+    position: relative;
+    background: linear-gradient(180deg, #0d2436 0%, #13354d 100%);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid var(--navy);
+  }
+  #canvas3d {
+    display: block;
+    width: 100%;
+    height: 410px;
+    cursor: grab;
+    touch-action: none;
+  }
+  #canvas3d:active { cursor: grabbing; }
+  .canvas-overlay-top {
+    position: absolute;
+    top: 10px; left: 12px; right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    gap: 8px;
+  }
+  .canvas-hint {
+    background: rgba(0,0,0,0.48);
+    color: #e9f4fa;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    backdrop-filter: blur(4px);
+  }
+  .canvas-controls-overlay {
+    display: flex; gap: 6px; pointer-events: auto;
+  }
+  .mini-btn {
+    background: rgba(255,255,255,0.16);
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mini-btn:hover, .mini-btn.active { background: var(--green); border-color: #8fd1ae; }
+  .mode-pills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .mode-btn {
+    padding: 9px 10px;
+    border: 1.5px solid var(--border);
+    background: var(--slate);
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--navy);
+    cursor: pointer;
+    text-align: left;
+  }
+  .mode-btn.active {
+    background: var(--green);
+    color: var(--white);
+    border-color: var(--green);
+  }
+  #canvas2d {
+    display: block;
+    width: 100%;
+    height: 170px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+
+  /* Sliders & Metrics */
+  .ctrl-row { margin-bottom: 10px; }
+  .ctrl-head {
+    display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 3px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--navy); cursor: pointer; }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--sage); padding: 9px 12px; border-radius: 8px; margin-bottom: 10px;
+    font-size: 13px; font-weight: 600; color: var(--green);
+  }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 9px;
+  }
+  .kpi-box {
+    background: var(--slate); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px;
+  }
+  .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 17px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+
+  /* Tab 3: Equations & Calculator */
+  .calc-grid {
+    display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px;
+  }
+  @media (max-width: 900px) { .calc-grid { grid-template-columns: 1fr; } }
+  .eq-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--navy);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .eq-card.green { border-left-color: var(--green); }
+  .eq-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+  }
+  .eq-title { font-weight: 700; font-size: 14.5px; color: var(--navy); }
+  .eq-line {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--slate); border-radius: 7px; padding: 8px 12px; margin: 6px 0;
+    font-family: "Cambria Math", Georgia, "Times New Roman", serif;
+    font-size: 15.5px; gap: 10px; overflow-x: auto;
+  }
+  .eq-num { font-family: inherit; font-weight: 700; color: var(--navy); white-space: nowrap; }
+  .eq-intuition {
+    background: var(--sage); border-radius: 7px; padding: 8px 11px; font-size: 12.8px; color: var(--ink); margin-top: 8px;
+  }
+  .bar-row { margin: 9px 0; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
+  .bar-track { height: 12px; background: #e5ece8; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+
+  /* Tab 4: 23 Sources */
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px;
+  }
+  .filter-btn {
+    border: 1.5px solid var(--border); background: var(--white); color: var(--ink);
+    padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .filter-btn.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  .search-input {
+    flex: 1; min-width: 220px; padding: 8px 12px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: 13.5px;
+  }
+  .src-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px;
+  }
+  .src-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 11px;
+    padding: 14px 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .src-card h4 { margin: 0; font-size: 14.5px; color: var(--navy); }
+  .src-journal { font-size: 12px; color: var(--muted); font-style: italic; }
+  .src-block { font-size: 12.6px; line-height: 1.45; }
+  .src-block strong { color: var(--green); }
+
+  /* Tab 5: Flashcards & Q&A */
+  .flash-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-bottom: 22px;
+  }
+  .flashcard {
+    background: var(--white); border: 1.5px solid var(--border); border-radius: 11px;
+    padding: 14px; min-height: 128px; cursor: pointer; transition: all 0.18s ease;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .flashcard:hover { border-color: var(--navy); box-shadow: var(--shadow); }
+  .flashcard.flipped { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  .flashcard .term { font-weight: 700; font-size: 15px; color: var(--navy); }
+  .flashcard.flipped .term { color: #b7e3c9; font-size: 12.5px; }
+  .flashcard .hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+  .flashcard .def { display: none; font-size: 12.8px; line-height: 1.45; margin-top: 6px; }
+  .flashcard.flipped .hint { display: none; }
+  .flashcard.flipped .def { display: block; }
+
+  .qa-item {
+    border: 1px solid var(--border); border-radius: 10px; background: var(--white);
+    margin-bottom: 10px; overflow: hidden;
+  }
+  .qa-q {
+    width: 100%; background: var(--sage); border: none; padding: 12px 15px;
+    text-align: left; font-size: 13.8px; font-weight: 700; color: var(--navy);
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .qa-a {
+    display: none; padding: 12px 15px; font-size: 13.2px; border-top: 1px solid var(--border); background: var(--white);
+  }
+  .qa-item.open .qa-a { display: block; }
+  .qa-item.open .qa-q { background: var(--navy); color: var(--white); }
+
+  table.clean-tbl { width: 100%; border-collapse: collapse; font-size: 12.8px; margin-top: 8px; }
+  table.clean-tbl th {
+    background: var(--navy); color: var(--white); padding: 7px 10px; text-align: left;
+  }
+  table.clean-tbl td { padding: 7px 10px; border-bottom: 1px solid var(--border); }
+  .alert-box {
+    padding: 10px 13px; border-radius: 8px; font-size: 12.8px; font-weight: 600; margin-top: 10px;
+  }
+  .alert-warn { background: var(--amber-bg); color: var(--amber-hdr); border: 1px solid #ebd399; }
+  .alert-ok { background: var(--sage); color: var(--green); border: 1px solid #b5cfbe; }
+  .alert-bad { background: var(--red-bg); color: var(--red-txt); border: 1px solid #f2b8b5; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <span class="hero-badge">Kerangka Berpikir &amp; Lab Virtual 3D • Skripsi Penelitian DTSL FT UGM</span>
+      <h1>Perkuatan Dinding Beton dengan Lembar AbFRP</h1>
+      <p>Peta logika penelitian, simulasi mekanika 3D, rumus lengkap Bab III, dan bedah perbedaan 23 sumber literatur (2015–2025) dengan bahasa santai.</p>
+    </div>
+    <div class="hero-meta">
+      <strong>Mahasiswa:</strong> Raden Nur Muhammad Abyaz Fayyaza<br>
+      <strong>NIM:</strong> 23/515357/TK/56651<br>
+      <strong>Pembimbing:</strong> Angga Fajar Setiawan, S.T., M.Eng., Ph.D.
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-bar">
+  <div class="tabs-inner">
+    <button class="tab-btn active" data-tab="tab-flow">1. Kerangka Berpikir</button>
+    <button class="tab-btn" data-tab="tab-3d">2. Visualisasi 3D Interaktif</button>
+    <button class="tab-btn" data-tab="tab-eq">3. Rumus &amp; Simulator Bab III</button>
+    <button class="tab-btn" data-tab="tab-src">4. Perbedaan 23 Sumber (2015–2025)</button>
+    <button class="tab-btn" data-tab="tab-qa">5. Glosarium &amp; Simulasi Q&amp;A</button>
+  </div>
+</nav>
+
+<main>
+  <!-- ===================================================================== -->
+  <!-- TAB 1: KERANGKA BERPIKIR                                              -->
+  <!-- ===================================================================== -->
+  <section id="tab-flow" class="tab-panel active">
+    <div class="card">
+      <h2 class="section-title">Peta Besar Logika Penelitian (Dari Masalah ke Eksperimen Lab)</h2>
+      <p class="section-sub">Klik salah satu kotak langkah di bawah untuk melihat alasan teknis, angka kunci, dan hubungannya dengan bab skripsimu.</p>
+      <div class="flow-grid" id="flowGrid"></div>
+      <div id="flowDetail" class="flow-detail-grid"></div>
+    </div>
+
+    <div class="card card-amber">
+      <h3 style="margin:0 0 6px; color:var(--amber-hdr); font-size:15.5px;">Kalimat "Benang Merah" 30 Detik (Siap Ucap ke Pak Angga / Penguji)</h3>
+      <p style="margin:0; font-size:13.8px;">
+        "Dinding beton itu getas dan rentan tekuk/pecah saat ditekan, sementara FRP sintetis (CFRP/GFRP) mahal dan tinggi emisi. Serat abaka lokal UGM yang dianyam jadi lembar <strong>AbFRP</strong> sudah terbukti kuat sebagai material kupon, blok lekatan, dan geser balok, tapi <strong>belum pernah diuji pada dinding beton</strong>. Padahal, di sisi lain, dinding beton berpenguat serat alam baru dibuktikan memakai serat <em>flax</em> Eropa, dan standar <strong>ACI 440.2R-17 Subbab 12.1.2</strong> secara eksplisit menyebut rumus kekangan untuk penampang pipih <strong>h/b &gt; 2,0</strong> belum direkomendasikan tanpa uji eksperimental. Jadi, skripsi saya menjembatani dua celah tersebut sekaligus."
+      </p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px; color:var(--navy); font-size:16px;">Alur Pergeseran Topik &amp; Posisi Bab I–VI</h3>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px;">
+        <div class="card-sage" style="padding:12px 14px; border-radius:9px; border:1px solid #c5d6ca;">
+          <strong style="color:var(--green);">Bab I &amp; II (Mengapa &amp; Celah Riset)</strong>
+          <p style="margin:5px 0 0; font-size:12.8px;">Menjelaskan kenapa beralih dari balok ke dinding beton, membandingkan 23 sumber mutakhir (2015–2025), dan memetakan 3 <em>research gap</em> pada Tabel 2.2.</p>
+        </div>
+        <div class="card-navy" style="padding:12px 14px; border-radius:9px; border:1px solid #b9d4e3;">
+          <strong style="color:var(--navy);">Bab III (Cara Kerja &amp; Hitungan)</strong>
+          <p style="margin:5px 0 0; font-size:12.8px;">Menjawab kenapa FRP (yang dilarang sebagai tulangan tekan) justru menolong dinding saat ditekan lewat 3 mekanisme tarik tidak langsung + 19 persamaan desain.</p>
+        </div>
+        <div class="card-sage" style="padding:12px 14px; border-radius:9px; border:1px solid #c5d6ca;">
+          <strong style="color:var(--green);">Bab IV–VI (Uji Lab &amp; Validasi)</strong>
+          <p style="margin:5px 0 0; font-size:12.8px;">Menunggu arahan final Pak Angga (jenis uji tekan/geser, ukuran dinding, jumlah lapis, perlu/tidaknya angkur) untuk dikunci di Seminar Proposal.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: VISUALISASI 3D INTERAKTIF                                      -->
+  <!-- ===================================================================== -->
+  <section id="tab-3d" class="tab-panel">
+    <div class="card">
+      <h2 class="section-title">Lab Virtual 3D: Mekanika Dinding Beton + Lembar AbFRP</h2>
+      <p class="section-sub">Seret layar 3D dengan mouse/jari untuk memutar 360°, gulir untuk zoom, dan ganti mode fisika maupun rasio aspek <strong>h/b</strong> secara langsung.</p>
+
+      <div class="lab3d-layout">
+        <div>
+          <div class="canvas-wrap">
+            <canvas id="canvas3d" width="760" height="440"></canvas>
+            <div class="canvas-overlay-top">
+              <div class="canvas-hint">Seret untuk putar 3D • Scroll untuk zoom</div>
+              <div class="canvas-controls-overlay">
+                <button class="mini-btn active" id="btnAutoRot">Auto Putar: ON</button>
+                <button class="mini-btn" id="btnResetCam">Reset Sudut</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div style="font-size:12.5px; font-weight:700; color:var(--navy); margin-bottom:6px;">Potongan Penampang Melintang 2D (Zona Terkekang Efektif A<sub>e</sub> vs Sisi Datar):</div>
+            <canvas id="canvas2d" width="680" height="170"></canvas>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:6px;">Pilih Mode Fisika / Keruntuhan:</div>
+          <div class="mode-pills">
+            <button class="mode-btn active" data-mode="confinement">1. Tekan Aksial &amp; Kekangan Pasif</button>
+            <button class="mode-btn" data-mode="bulging">2. Flat-Side Bulging (h/b &gt; 2,0)</button>
+            <button class="mode-btn" data-mode="buckling">3. Tekuk Keluar Bidang &amp; Crack Bridging</button>
+            <button class="mode-btn" data-mode="debonding">4. Debonding vs Angkur Mekanis</button>
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-head">
+              <span>Rasio Aspek Penampang Dinding (h / b)</span>
+              <span id="lblHB">3,0 (Dinding Pipih)</span>
+            </div>
+            <input type="range" id="sliderHB" min="1.0" max="5.0" step="0.1" value="3.0">
+          </div>
+
+          <div class="toggle-row">
+            <span>Pasang Angkur (FRP Spike Anchors)</span>
+            <input type="checkbox" id="chkAnchor" style="width:18px;height:18px;cursor:pointer;">
+          </div>
+
+          <div class="kpi-grid" style="margin-bottom:12px;">
+            <div class="kpi-box">
+              <div class="kpi-label">Luas Efektif A<sub>e</sub>/A<sub>c</sub></div>
+              <div class="kpi-val" id="kpiAe">0,38</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Efisiensi Kekuatan κ<sub>a</sub></div>
+              <div class="kpi-val" id="kpiKa">0,042</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Status ACI 440.2R-17</div>
+              <div class="kpi-val" id="kpiStatus" style="font-size:13px;">Butuh Uji Lab</div>
+            </div>
+          </div>
+
+          <div id="modeExplain" class="card-navy" style="padding:12px 14px; border-radius:10px; border:1px solid #b9d4e3; font-size:13px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 3: RUMUS & SIMULATOR BAB III                                      -->
+  <!-- ===================================================================== -->
+  <section id="tab-eq" class="tab-panel">
+    <div class="card">
+      <h2 class="section-title">Simulator Interaktif Parameter AbFRP &amp; Dinding Beton</h2>
+      <p class="section-sub">Geser parameter material dan geometri di bawah ini untuk melihat bagaimana semua persamaan Bab III bereaksi secara langsung.</p>
+
+      <div class="calc-grid">
+        <div class="card-sage" style="padding:14px 16px; border-radius:10px; border:1px solid #c5d6ca;">
+          <div class="ctrl-row"><div class="ctrl-head"><span>Tebal dinding, b (mm)</span><span id="v_b">120 mm</span></div><input type="range" id="s_b" min="80" max="250" step="10" value="120"></div>
+          <div class="ctrl-row"><div class="ctrl-head"><span>Panjang dinding, h (mm)</span><span id="v_h">400 mm</span></div><input type="range" id="s_h" min="150" max="1000" step="25" value="400"></div>
+          <div class="ctrl-row"><div class="ctrl-head"><span>Kuat tekan beton, f'<sub>c</sub> (MPa)</span><span id="v_fc">25 MPa</span></div><input type="range" id="s_fc" min="17" max="45" step="1" value="25"></div>
+          <div class="ctrl-row"><div class="ctrl-head"><span>Jumlah lapis AbFRP, n</span><span id="v_n">2 lapis</span></div><input type="range" id="s_n" min="1" max="5" step="1" value="2"></div>
+          <div class="ctrl-row"><div class="ctrl-head"><span>Tebal per lapis, t<sub>f</sub> (mm)</span><span id="v_tf">1,10 mm</span></div><input type="range" id="s_tf" min="0.5" max="1.6" step="0.05" value="1.10"></div>
+          <div class="ctrl-row"><div class="ctrl-head"><span>Modulus AbFRP, E<sub>f</sub> (GPa)</span><span id="v_ef">4,5 GPa</span></div><input type="range" id="s_ef" min="2.5" max="18.5" step="0.5" value="4.5"></div>
+          <div class="ctrl-row"><div class="ctrl-head"><span>Regangan putus desain, ε<sub>fu</sub></span><span id="v_efu">0,0120</span></div><input type="range" id="s_efu" min="0.008" max="0.018" step="0.0005" value="0.012"></div>
+          <div class="ctrl-row"><div class="ctrl-head"><span>Radius sudut, r<sub>c</sub> (min 13 mm)</span><span id="v_rc">15 mm</span></div><input type="range" id="s_rc" min="13" max="30" step="1" value="15"></div>
+        </div>
+
+        <div>
+          <div class="kpi-grid" style="margin-bottom:12px;">
+            <div class="kpi-box"><div class="kpi-label">Rasio Aspek h / b</div><div class="kpi-val" id="o_hb">—</div></div>
+            <div class="kpi-box"><div class="kpi-label">Diameter Ekiv. D (mm)</div><div class="kpi-val" id="o_D">—</div></div>
+            <div class="kpi-box"><div class="kpi-label">A<sub>e</sub> / A<sub>c</sub></div><div class="kpi-val" id="o_ae">—</div></div>
+            <div class="kpi-box"><div class="kpi-label">Faktor Bentuk κ<sub>a</sub></div><div class="kpi-val" id="o_ka">—</div></div>
+            <div class="kpi-box"><div class="kpi-label">Tekanan Kekangan f<sub>l</sub></div><div class="kpi-val" id="o_fl">—</div></div>
+            <div class="kpi-box"><div class="kpi-label">Rasio f<sub>l</sub> / f'<sub>c</sub></div><div class="kpi-val" id="o_flfc">—</div></div>
+            <div class="kpi-box"><div class="kpi-label">Kuat Terkekang f'<sub>cc</sub></div><div class="kpi-val" id="o_fcc">—</div></div>
+            <div class="kpi-box"><div class="kpi-label">Regangan Ultimit ε<sub>ccu</sub></div><div class="kpi-val" id="o_eccu">—</div></div>
+            <div class="kpi-box"><div class="kpi-label">Batas Debonding ε<sub>fd</sub></div><div class="kpi-val" id="o_efd">—</div></div>
+            <div class="kpi-box"><div class="kpi-label">Panjang Aktif L<sub>e</sub></div><div class="kpi-val" id="o_le">—</div></div>
+            <div class="kpi-box"><div class="kpi-label">Panjang Penyaluran l<sub>df</sub></div><div class="kpi-val" id="o_ldf">—</div></div>
+            <div class="kpi-box"><div class="kpi-label">Faktor κ<sub>b</sub></div><div class="kpi-val" id="o_kb">—</div></div>
+          </div>
+          <div id="calcAlerts"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual Comparison Bars -->
+    <div class="card">
+      <h3 style="margin:0 0 10px; color:var(--navy); font-size:16.5px;">Biar Tidak Tertukar: Serat Tunggal vs Laminat AbFRP vs GFRP/CFRP</h3>
+      <p style="margin:0 0 12px; font-size:13.2px; color:var(--muted);">Kenapa angka serat tunggal tembus ~1.979 MPa tapi lembar AbFRP di kisaran 40–78 MPa? Karena lembar komposit dihitung berbasis <strong>gross-laminate area</strong> (luas serat + resin epoksi).</p>
+      <div class="bar-row"><div class="bar-meta"><span>Serat Tunggal Abaka NaOH (Fakhruddin dkk., 2024)</span><span>1.978,6 MPa</span></div><div class="bar-track"><div class="bar-fill" style="width:69%; background:var(--green);"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>Laminat CFRP Pembanding (Chen dkk., 2020)</span><span>2.874,3 MPa</span></div><div class="bar-track"><div class="bar-fill" style="width:100%; background:var(--navy);"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>Laminat GFRP Pembanding (Fahri dkk., 2022)</span><span>240,4 MPa</span></div><div class="bar-track"><div class="bar-fill" style="width:18%; background:#50808E;"></div></div></div>
+      <div class="bar-row"><div class="bar-meta"><span>Laminat AbFRP Gross-Area (Fahri 2022; Fakhruddin 2024; Saidi 2022)</span><span>39,7 – 78,1 MPa</span></div><div class="bar-track"><div class="bar-fill" style="width:8%; background:#C07A00;"></div></div></div>
+      <div class="alert-box alert-ok" style="margin-top:12px;">
+        <strong>Embodied Energy Produksi (Effiong &amp; Ede, 2022):</strong> Serat alam hanya <strong>2,5–4,2 MJ/kg</strong> vs kaca 13–32 MJ/kg vs karbon 183–286 MJ/kg → <strong>~45–70× lebih hemat energi</strong> dibanding karbon!
+      </div>
+    </div>
+
+    <!-- All 19 Equations (3.1)-(3.18) -->
+    <div class="card">
+      <h3 class="section-title">Semua 19 Persamaan Bab III &amp; Intuisi Fisisnya</h3>
+      <p class="section-sub">Ringkasan seluruh rumus yang tercantum di Google Docs Bab III lengkap dengan acuan standar resmi dan arti fisiknya.</p>
+
+      <div class="eq-card">
+        <div class="eq-head"><span class="eq-title">1. Kapasitas Dasar Dinding Beton</span><span class="pill">SNI 2847:2019 Pasal 11.5.3.1 &amp; 11.5.4</span></div>
+        <div class="eq-line"><span><i>P<sub>n</sub></i> = 0,55 · <i>f'<sub>c</sub></i> · <i>A<sub>g</sub></i> · [1 − (<i>k l<sub>c</sub></i> / 32 <i>h</i>)<sup>2</sup>]</span><span class="eq-num">(3.1)</span></div>
+        <div class="eq-line"><span><i>V<sub>n</sub></i> = <i>V<sub>c</sub></i> + <i>V<sub>s</sub></i></span><span class="eq-num">(3.2)</span></div>
+        <p style="font-size:12.5px; color:var(--muted); margin:6px 0 0;"><strong>Keterangan:</strong> <i>P<sub>n</sub></i> = kuat tekan nominal dinding (N), <i>f'<sub>c</sub></i> = kuat tekan beton (MPa), <i>A<sub>g</sub></i> = luas bruto (mm²), <i>k</i> = faktor panjang efektif, <i>l<sub>c</sub></i> = tinggi bebas (mm), <i>h</i> = tebal dinding (mm), <i>V<sub>n</sub></i> = kuat geser sebidang (N).</p>
+        <div class="eq-intuition"><strong>Intuisi fisis:</strong> Makin langsing dinding (rasio <i>kl<sub>c</sub>/h</i> besar), kapasitas tekannya turun kuadratik karena bahaya tekuk keluar bidang. Lembar AbFRP membantu menahan tekuk ini sekaligus memberi kekangan pasif.</div>
+      </div>
+
+      <div class="eq-card green">
+        <div class="eq-head"><span class="eq-title">2. Properti Desain Tarik Komposit AbFRP</span><span class="pill pill-green">ASTM D3039/D3039M-17 &amp; ACI 440.2R-17 Pers. 9.4a–c</span></div>
+        <div class="eq-line"><span><i>f<sub>fu</sub></i> = <i>C<sub>E</sub></i> · <i>f*<sub>fu</sub></i></span><span class="eq-num">(3.3)</span></div>
+        <div class="eq-line"><span><i>ε<sub>fu</sub></i> = <i>C<sub>E</sub></i> · <i>ε*<sub>fu</sub></i></span><span class="eq-num">(3.4)</span></div>
+        <div class="eq-line"><span><i>E<sub>f</sub></i> = <i>f<sub>fu</sub></i> / <i>ε<sub>fu</sub></i></span><span class="eq-num">(3.5)</span></div>
+        <table class="clean-tbl">
+          <thead><tr><th>Kondisi Paparan (ACI 440.2R-17 Tabel 9.4)</th><th>Carbon (CFRP)</th><th>Aramid (AFRP)</th><th>Glass (GFRP)</th></tr></thead>
+          <tbody>
+            <tr><td>Dalam ruang (<em>interior exposure</em>)</td><td>0,95</td><td>0,85</td><td>0,75</td></tr>
+            <tr><td>Luar ruang (<em>exterior exposure</em>)</td><td>0,85</td><td>0,75</td><td>0,65</td></tr>
+            <tr><td>Lingkungan agresif (kimia / air limbah)</td><td>0,85</td><td>0,70</td><td>0,50</td></tr>
+          </tbody>
+        </table>
+        <div class="eq-intuition"><strong>Intuisi fisis:</strong> Kekuatan hasil tes lab (<i>f*<sub>fu</sub></i>) tidak boleh dipakai mentah-mentah di lapangan; harus dikali faktor reduksi lingkungan <i>C<sub>E</sub></i> karena kelembapan &amp; alkali beton mendegradasi serat seiring waktu.</div>
+      </div>
+
+      <div class="eq-card">
+        <div class="eq-head"><span class="eq-title">3. Kekangan Tekan Pasif Penampang Non-Sirkular</span><span class="pill">ACI 440.2R-17 Bab 12 (Subbab 12.1.2)</span></div>
+        <div class="eq-line"><span><i>f'<sub>cc</sub></i> = <i>f'<sub>c</sub></i> + <i>ψ<sub>f</sub></i> · 3,3 · <i>κ<sub>a</sub></i> · <i>f<sub>l</sub></i>   (<i>ψ<sub>f</sub></i> = 0,95; <i>f<sub>l</sub>/f'<sub>c</sub></i> ≥ 0,08)</span><span class="eq-num">(3.6)</span></div>
+        <div class="eq-line"><span><i>f<sub>l</sub></i> = (2 · <i>E<sub>f</sub></i> · <i>n</i> · <i>t<sub>f</sub></i> · <i>ε<sub>fe</sub></i>) / <i>D</i></span><span class="eq-num">(3.7)</span></div>
+        <div class="eq-line"><span><i>ε<sub>fe</sub></i> = <i>κ<sub>ε</sub></i> · <i>ε<sub>fu</sub></i>   (<i>κ<sub>ε</sub></i> = 0,55)</span><span class="eq-num">(3.8)</span></div>
+        <div class="eq-line"><span><i>D</i> = √(<i>b</i><sup>2</sup> + <i>h</i><sup>2</sup>)</span><span class="eq-num">(3.9)</span></div>
+        <div class="eq-line"><span><i>κ<sub>a</sub></i> = (<i>A<sub>e</sub></i> / <i>A<sub>c</sub></i>) · (<i>b</i> / <i>h</i>)<sup>2</sup></span><span class="eq-num">(3.10)</span></div>
+        <div class="eq-line"><span><i>κ<sub>b</sub></i> = (<i>A<sub>e</sub></i> / <i>A<sub>c</sub></i>) · (<i>h</i> / <i>b</i>)<sup>0,5</sup></span><span class="eq-num">(3.11)</span></div>
+        <div class="eq-line"><span><i>A<sub>e</sub></i> / <i>A<sub>c</sub></i> = [1 − (((<i>b/h</i>)(<i>h</i> − 2<i>r<sub>c</sub></i>)<sup>2</sup> + (<i>h/b</i>)(<i>b</i> − 2<i>r<sub>c</sub></i>)<sup>2</sup>) / (3 <i>A<sub>g</sub></i>)) − <i>ρ<sub>g</sub></i>] / (1 − <i>ρ<sub>g</sub></i>)</span><span class="eq-num">(3.12)</span></div>
+        <div class="eq-line"><span><i>ε<sub>ccu</sub></i> = <i>ε'<sub>c</sub></i> · [1,50 + 12 <i>κ<sub>b</sub></i> (<i>f<sub>l</sub></i> / <i>f'<sub>c</sub></i>) (<i>ε<sub>fe</sub></i> / <i>ε'<sub>c</sub></i>)<sup>0,45</sup>] ≤ 0,01</span><span class="eq-num">(3.13)</span></div>
+        <div class="eq-intuition"><strong>Intuisi fisis:</strong> Lihat faktor (<i>b/h</i>)<sup>2</sup> pada Pers. (3.10)! Pada dinding berasio <i>h/b</i> = 4, nilai (1/4)<sup>2</sup> = 0,0625 — artinya efisiensi kekangan kekuatan turun 93%+ akibat <em>flat-side bulging</em>. Inilah alasan matematis kenapa ACI 440.2R-17 mewajibkan uji eksperimental untuk <i>h/b</i> &gt; 2,0!</div>
+      </div>
+
+      <div class="eq-card green">
+        <div class="eq-head"><span class="eq-title">4. Perkuatan Geser Dinding Beton</span><span class="pill pill-green">ACI 440.2R-17 Subbab 13.7</span></div>
+        <div class="eq-line"><span><i>V<sub>n</sub></i> = <i>V*<sub>n</sub></i> + <i>ψ<sub>f</sub></i> · <i>V<sub>f</sub></i>   (<i>ψ<sub>f</sub></i> = 0,85)</span><span class="eq-num">(3.14)</span></div>
+        <div class="eq-line"><span><i>V<sub>f</sub></i> = 2 · <i>t<sub>f</sub></i> · <i>ε<sub>fe</sub></i> · <i>E<sub>f</sub></i> · <i>d<sub>fv</sub></i>   (perkuatan dua sisi)</span><span class="eq-num">(3.15a)</span></div>
+        <div class="eq-line"><span><i>V<sub>f</sub></i> = 0,75 · <i>t<sub>f</sub></i> · <i>ε<sub>fe</sub></i> · <i>E<sub>f</sub></i> · <i>d<sub>fv</sub></i>   (perkuatan satu sisi)</span><span class="eq-num">(3.15b)</span></div>
+        <div class="eq-intuition"><strong>Intuisi fisis:</strong> Memasang AbFRP hanya di satu sisi dinding langsung menjatuhkan pengali dari <strong>2</strong> ke <strong>0,75</strong> karena memicu lentur asimetris keluar bidang dan pengelupasan dini. Pemasangan simetris (2 sisi atau <em>full wrap</em>) jauh lebih efektif.</div>
+      </div>
+
+      <div class="eq-card">
+        <div class="eq-head"><span class="eq-title">5. Batas Regangan Debonding, Panjang Aktif &amp; Penyaluran</span><span class="pill">ACI 440.2R-17 Pers. 10.1.1, 11.4.1.2c, 14.1.3 (SI)</span></div>
+        <div class="eq-line"><span><i>ε<sub>fd</sub></i> = 0,41 · √(<i>f'<sub>c</sub></i> / (<i>n E<sub>f</sub> t<sub>f</sub></i>)) ≤ 0,9 <i>ε<sub>fu</sub></i></span><span class="eq-num">(3.16)</span></div>
+        <div class="eq-line"><span><i>L<sub>e</sub></i> = 23.300 / (<i>n t<sub>f</sub> E<sub>f</sub></i>)<sup>0,58</sup></span><span class="eq-num">(3.17)</span></div>
+        <div class="eq-line"><span><i>l<sub>df</sub></i> = √((<i>n E<sub>f</sub> t<sub>f</sub></i>) / √<i>f'<sub>c</sub></i>)</span><span class="eq-num">(3.18)</span></div>
+        <div class="eq-intuition"><strong>Intuisi fisis:</strong> Kekakuan aksial per lebar (<i>n E<sub>f</sub> t<sub>f</sub></i>) muncul di penyebut pada (3.16) dan (3.17). Karena <i>E<sub>f</sub></i> AbFRP jauh lebih kecil daripada CFRP, nilai <i>ε<sub>fd</sub></i> dan panjang zona transfer tegangan <i>L<sub>e</sub></i> menjadi lebih besar — artinya AbFRP tidak kaku mendadak sehingga lebih tahan terhadap <em>intermediate crack-induced debonding</em>!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 4: PERBEDAAN 23 SUMBER REFERENSI                                  -->
+  <!-- ===================================================================== -->
+  <section id="tab-src" class="tab-panel">
+    <div class="card">
+      <h2 class="section-title">Peta &amp; Perbedaan 23 Sumber Referensi Terverifikasi (2015–2025)</h2>
+      <p class="section-sub">Setiap kartu menjelaskan pembeda unik tiap sumber, bagian spesifik yang diambil ke skripsimu, dan relevansinya terhadap perkuatan dinding beton AbFRP. Semua pustaka lama (&lt; 2015) sudah dibersihkan.</p>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" data-cat="all">Semua (23)</button>
+        <button class="filter-btn" data-cat="material">Bahan Baku &amp; AbFRP (6)</button>
+        <button class="filter-btn" data-cat="bond">Lekatan &amp; Elemen Beton (7)</button>
+        <button class="filter-btn" data-cat="wall">Dinding Beton FRP/NFRP (7)</button>
+        <button class="filter-btn" data-cat="code">Standar Desain (3)</button>
+        <input type="text" id="srcSearch" class="search-input" placeholder="Cari peneliti, angka, atau kata kunci (mis. spike, NaOH, 2024, epoksi)...">
+      </div>
+      <div id="srcCount" style="font-size:12.5px; color:var(--muted); font-weight:600; margin-bottom:10px;"></div>
+      <div class="src-grid" id="srcGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 5: GLOSARIUM & SIMULASI Q&A                                       -->
+  <!-- ===================================================================== -->
+  <section id="tab-qa" class="tab-panel">
+    <div class="card">
+      <h2 class="section-title">Glosarium Santai (Klik Kartu untuk Membalik Definisi)</h2>
+      <p class="section-sub">12 istilah teknis bahasa Inggris/struktur yang paling sering ditanyakan dosen penguji di Seminar Proposal.</p>
+      <div class="flash-grid" id="flashGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Simulasi 10 Pertanyaan Kritis Pak Angga &amp; Dosen Penguji</h2>
+      <p class="section-sub">Klik setiap pertanyaan untuk melihat poin jawaban lugas beserta sitasi ilmiahnya.</p>
+      <div id="qaList"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ==================== TAB SWITCHING ====================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'tab-3d') { draw2DCrossSection(); }
+  });
+});
+
+// ==================== TAB 1: KERANGKA BERPIKIR ====================
+const flowData = [
+  {
+    step: "Langkah 1", title: "Masalah Dinding Beton", short: "Getas, tekuk & keruntuhan mendadak",
+    why: "Dinding beton adalah pelat vertikal langsing yang menahan beban tekan aksial + momen keluar bidang + geser sebidang. Sifat beton yang getas menyebabkan hancur mendadak tanpa peringatan daktail, apalagi jika rasio kelangsingan kl_c/h tinggi atau ada bukaan.",
+    analogy: "Bayangkan penggaris plastik tipis yang ditekan dari ujung atas—ia tidak sekadar remuk, tapi juga melengkung keluar (out-of-plane buckling) dan pecah tiba-tiba.",
+    numbers: ["SNI 2847:2019 Pasal 11.5.3.1", "ε_cu beton tak terkekang = 0,003", "Faktor 0,55 pada P_n"],
+    mapping: ["Bab 1.1 Latar Belakang", "Bab 3.1 Kapasitas Dinding Beton (Pers. 3.1–3.2)"]
+  },
+  {
+    step: "Langkah 2", title: "Kendala FRP Sintetis", short: "CFRP/GFRP mahal, energi tinggi & debonding",
+    why: "Standar ACI 440.2R-17 umumnya memakai CFRP/GFRP, namun biayanya mahal, embodied energy produksi tinggi, dapat mengiritasi kulit, dan kekakuan CFRP yang terlalu jauh di atas beton sering memicu debonding getas di antarmuka.",
+    analogy: "Menempelkan pita baja yang sangat kaku ke permukaan bata/beton: saat beton retak sedikit saja, pita terlalu kaku melentur ikut beton sehingga langsung mengelupas (IC-debonding).",
+    numbers: ["Embodied energy CFRP: 183–286 MJ/kg", "Embodied energy GFRP: 13–32 MJ/kg", "E CFRP ≈ 170,5 GPa vs Beton ~25 GPa"],
+    mapping: ["Bab 2.1.1 (Effiong & Ede, 2022)", "Bab 2.1.2 (Chen dkk., 2020)"]
+  },
+  {
+    step: "Langkah 3", title: "Solusi AbFRP Lokal UGM", short: "Serat abaka anyam Klaten + epoksi",
+    why: "UGM memiliki payung riset serat abaka (Faperta + DTSL, ditenun pola plain linen 0°/90° di Klaten). Embodied energy serat alam sangat rendah, modulus AbFRP dekat dengan beton sehingga lebih harmonis, dan studi awal di Indonesia sudah sukses di kupon, lekatan, serta balok.",
+    analogy: "Serat abaka seperti 'tali kapal alami' yang dianyam jadi kain kanvas lalu dikeraskan dengan lem epoksi (wet layup) menyelimuti dinding beton.",
+    numbers: ["Embodied energy serat alam: 2,5–4,2 MJ/kg", "Laminat AbFRP: f_u = 39,7–78,1 MPa", "Kuat lekat 2–3 lapis naik 118%–400%"],
+    mapping: ["Bab 2.1.1 & 2.1.2", "Bab 3.2 Karakteristik Mekanis AbFRP (Pers. 3.3–3.5)"]
+  },
+  {
+    step: "Langkah 4", title: "Celah Standar & Riset", short: "ACI 440.2R-17 batasi h/b > 2,0",
+    why: "Ada 3 celah besar: (1) AbFRP baru diuji sampai balok & kolom kecil, belum pernah ke dinding beton; (2) NFRP dinding baru memakai flax Eropa; (3) ACI 440.2R-17 Subbab 12.1.2 melarang rumus kekangan standar untuk penampang pipih h/b > 2,0 tanpa uji eksperimental.",
+    analogy: "Mengikat kardus pipih dengan lakban: sudutnya kencang, tapi sisi datarnya yang lebar tetap menggembung keluar (flat-side bulging).",
+    numbers: ["Batas ACI 440.2R-17: h/b ≤ 2,0 & sisi ≤ 900 mm", "Jika h/b = 4 → faktor (b/h)² = 0,0625", "Di Luccio (2017): Flax-FRP di dinding +150%"],
+    mapping: ["Bab 2.1.3 & 2.2 (Tabel 2.2 Keaslian)", "Bab 3.3.1 (Pers. 3.6–3.13)"]
+  },
+  {
+    step: "Langkah 5", title: "4 Hipotesis (H1–H4)", short: "Dugaan ilmiah terukur yang diuji",
+    why: "Berdasarkan Bab II & III dirumuskan 4 hipotesis: H1 (kapasitas tekan & daktilitas naik), H2 (ada jumlah lapis optimum sebelum risiko delaminasi antar-lapis), H3 (konfigurasi simetris + angkur tekan premature debonding), H4 (perlu kalibrasi model h/b > 2,0).",
+    analogy: "H1–H4 adalah 'janji prediksi ilmiah' yang nanti harus dibuktikan benar atau dikoreksi dengan data alat uji lab di Bab V.",
+    numbers: ["H1: Kekangan pasif + tekuk + crack bridging", "H2: Optimum lapis vs serapan epoksi ~70%", "H3–H4: Simetri/angkur & kalibrasi ACI"],
+    mapping: ["Bab 3.4 Hipotesis Penelitian", "Bab 5.2 Pembahasan"]
+  },
+  {
+    step: "Langkah 6", title: "Eksekusi Lab & Skripsi", short: "Kunci metode bersama Pak Angga",
+    why: "Tahap terdekat pasca-asistensi: mengunci 5 keputusan eksperimental dengan Pak Angga (jenis pembebanan, dimensi h/b & H/t, konfigurasi pasang & angkur, jumlah lapis & NaOH, serta uji kupon ASTM D3039), lalu menyusun Bab I, Bab IV, dan Naskah Sempro.",
+    analogy: "Blueprint sudah matang—tinggal menyepakati spesifikasi benda uji agar pengecoran dan pengujian di Lab Struktur DTSL berjalan efisien.",
+    numbers: ["Target Sempro: Naskah 6–12 hlm", "Uji awal kupon: ASTM D3039/D3039M-17", "Target naskah: Skripsi Penelitian DTSL 2023"],
+    mapping: ["Bab I Pendahuluan", "Bab IV Metode Penelitian & Lampiran 1–3"]
+  }
+];
+
+let activeFlow = 0;
+function renderFlow() {
+  const grid = document.getElementById('flowGrid');
+  grid.innerHTML = flowData.map((f, i) => `
+    <button class="flow-node ${i === activeFlow ? 'active' : ''}" onclick="selectFlow(${i})">
+      <span class="flow-step">${f.step}</span>
+      <h4>${f.title}</h4>
+      <p>${f.short}</p>
+    </button>
+  `).join('');
+  const d = flowData[activeFlow];
+  document.getElementById('flowDetail').innerHTML = `
+    <div class="card-navy" style="padding:14px 16px; border-radius:10px; border:1px solid #b9d4e3;">
+      <h3 style="margin:0 0 8px; color:var(--navy); font-size:16px;">${d.step}: ${d.title}</h3>
+      <p style="margin:0 0 10px; font-size:13.5px;">${d.why}</p>
+      <div style="background:#ffffff; padding:9px 12px; border-radius:8px; border-left:3px solid var(--green); font-size:12.8px;">
+        <strong>Analogi Gampang:</strong> ${d.analogy}
+      </div>
+    </div>
+    <div class="card-sage" style="padding:14px 16px; border-radius:10px; border:1px solid #c5d6ca;">
+      <div style="font-weight:700; font-size:13px; color:var(--green); margin-bottom:6px;">Angka &amp; Fakta Kunci:</div>
+      <div>${d.numbers.map(n => `<span class="pill pill-green">${n}</span>`).join('')}</div>
+      <div style="font-weight:700; font-size:13px; color:var(--navy); margin:10px 0 6px;">Posisi di Dokumen Skripsimu:</div>
+      <div>${d.mapping.map(m => `<span class="pill">${m}</span>`).join('')}</div>
+    </div>
+  `;
+}
+window.selectFlow = (i) => { activeFlow = i; renderFlow(); };
+renderFlow();
+
+// ==================== TAB 2: PURE-JS 3D & 2D ENGINE ====================
+const c3d = document.getElementById('canvas3d');
+const ctx3 = c3d.getContext('2d');
+const c2d = document.getElementById('canvas2d');
+const ctx2 = c2d.getContext('2d');
+
+let yaw = -0.62, pitch = 0.36, zoom = 1.0, autoRotate = true;
+let dragging = false, lastX = 0, lastY = 0;
+let simMode = 'confinement';
+let hbRatio = 3.0;
+let hasAnchor = false;
+let animT = 0;
+
+const modeText = {
+  confinement: '<strong>Mode 1 — Tekan Aksial &amp; Kekangan Pasif:</strong> Beban tekan P memicu beton memuai ke samping (efek Poisson). Lembar AbFRP anyam 0°/90° tertarik ke arah melingkar menahan pemuaian tersebut, sehingga inti beton berada dalam kondisi tegangan triaksial.',
+  bulging: '<strong>Mode 2 — Flat-Side Bulging (h/b &gt; 2,0):</strong> Coba geser slider <strong>h/b</strong>! Semakin pipih dinding, sisi datarnya melendut keluar sehingga zona terkekang (hijau) menyusut ke 4 parabola sudut (<em>arching action</em>). Centang <strong>Angkur</strong> untuk melihat bagaimana <em>FRP spike anchors</em> membagi bentang datar dan memperbesar A<sub>e</sub>.',
+  buckling: '<strong>Mode 3 — Out-of-Plane Buckling &amp; Crack Bridging:</strong> Saat dinding langsing menerima tekan eksentris, salah satu sisi melentur tarik. AbFRP di muka tarik ikut memikul tarik lentur sekaligus menjembatani retak diagonal/belah agar dinding tidak remuk mendadak.',
+  debonding: '<strong>Mode 4 — Debonding vs Angkur Mekanis:</strong> Tanpa pengasaran beton, saturasi epoksi baik, atau angkur, sisi datar AbFRP mudah terkelupas (<em>debonding</em>) sebelum serat putus. Pemasangan simetris + angkur memobilisasi kekuatan AbFRP lebih optimal.'
+};
+document.getElementById('modeExplain').innerHTML = modeText[simMode];
+
+c3d.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; c3d.setPointerCapture(e.pointerId); });
+c3d.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  yaw += (e.clientX - lastX) * 0.01;
+  pitch = Math.max(-1.25, Math.min(1.25, pitch + (e.clientY - lastY) * 0.01));
+  lastX = e.clientX; lastY = e.clientY;
+});
+c3d.addEventListener('pointerup', () => { dragging = false; });
+c3d.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.58, Math.min(1.75, zoom - e.deltaY * 0.001)); }, { passive: false });
+
+document.getElementById('btnAutoRot').addEventListener('click', function() {
+  autoRotate = !autoRotate;
+  this.textContent = 'Auto Putar: ' + (autoRotate ? 'ON' : 'OFF');
+  this.classList.toggle('active', autoRotate);
+});
+document.getElementById('btnResetCam').addEventListener('click', () => { yaw = -0.62; pitch = 0.36; zoom = 1.0; });
+
+document.querySelectorAll('.mode-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    simMode = b.dataset.mode;
+    document.getElementById('modeExplain').innerHTML = modeText[simMode];
+  });
+});
+
+document.getElementById('sliderHB').addEventListener('input', e => {
+  hbRatio = parseFloat(e.target.value);
+  update3DKPIs();
+  draw2DCrossSection();
+});
+document.getElementById('chkAnchor').addEventListener('change', e => {
+  hasAnchor = e.target.checked;
+  update3DKPIs();
+  draw2DCrossSection();
+});
+
+function update3DKPIs() {
+  const b = 120, h = b * hbRatio, rc = 15;
+  const Ag = b * h;
+  const baseAe = 1 - (((b/h)*Math.pow(h - 2*rc, 2) + (h/b)*Math.pow(b - 2*rc, 2)) / (3 * Ag));
+  const effAe = hasAnchor ? Math.min(0.86, baseAe + (1 - baseAe) * 0.45) : baseAe;
+  const effectiveAspect = hasAnchor ? Math.max(1.0, hbRatio * 0.5) : hbRatio;
+  const ka = effAe * Math.pow(1 / effectiveAspect, 2);
+  document.getElementById('lblHB').textContent = hbRatio.toFixed(1).replace('.', ',') + (hbRatio <= 2 ? ' (Zona Kolom)' : ' (Dinding Pipih)');
+  document.getElementById('kpiAe').textContent = Math.max(0.05, effAe).toFixed(2).replace('.', ',');
+  document.getElementById('kpiKa').textContent = Math.max(0.01, ka).toFixed(3).replace('.', ',');
+  const st = document.getElementById('kpiStatus');
+  if (hbRatio > 2.0) {
+    st.textContent = hasAnchor ? 'Terbantu Angkur' : 'Butuh Uji Lab';
+    st.style.color = hasAnchor ? '#2F5D46' : '#8A5300';
+  } else {
+    st.textContent = 'Sesuai ACI';
+    st.style.color = '#2F5D46';
+  }
+}
+
+function proj(x, y, z) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const x1 = x * cy - z * sy;
+  const z1 = x * sy + z * cy;
+  const y2 = y * cp - z1 * sp;
+  const z2 = y * sp + z1 * cp;
+  const dist = 5.4;
+  const scale = (390 * zoom) / (dist + z2);
+  return { x: c3d.width * 0.5 + x1 * scale, y: c3d.height * 0.52 - y2 * scale, z: z2 };
+}
+
+function drawPoly(pts, fill, stroke, lw = 1.2) {
+  ctx3.beginPath();
+  ctx3.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx3.lineTo(pts[i].x, pts[i].y);
+  ctx3.closePath();
+  if (fill) { ctx3.fillStyle = fill; ctx3.fill(); }
+  if (stroke) { ctx3.strokeStyle = stroke; ctx3.lineWidth = lw; ctx3.stroke(); }
+}
+
+function drawArrow3D(p1, p2, color, lw = 2.6) {
+  const a = proj(p1[0], p1[1], p1[2]), b = proj(p2[0], p2[1], p2[2]);
+  ctx3.strokeStyle = color; ctx3.fillStyle = color; ctx3.lineWidth = lw;
+  ctx3.beginPath(); ctx3.moveTo(a.x, a.y); ctx3.lineTo(b.x, b.y); ctx3.stroke();
+  const ang = Math.atan2(b.y - a.y, b.x - a.x);
+  ctx3.beginPath();
+  ctx3.moveTo(b.x, b.y);
+  ctx3.lineTo(b.x - 9 * Math.cos(ang - 0.42), b.y - 9 * Math.sin(ang - 0.42));
+  ctx3.lineTo(b.x - 9 * Math.cos(ang + 0.42), b.y - 9 * Math.sin(ang + 0.42));
+  ctx3.closePath(); ctx3.fill();
+}
+
+function render3DLoop() {
+  animT += 0.035;
+  if (autoRotate && !dragging) yaw += 0.0055;
+  ctx3.clearRect(0, 0, c3d.width, c3d.height);
+
+  // Dimensions scaled from h/b ratio
+  const W = Math.min(1.85, 0.42 * hbRatio);
+  const T = 0.42;
+  const H = 1.95;
+  const segY = 8;
+  const pulse = 0.5 + 0.5 * Math.sin(animT * 2);
+
+  // Build deformable prism vertices (8 height slices)
+  const slices = [];
+  for (let i = 0; i <= segY; i++) {
+    const yn = -1 + (2 * i) / segY; // -1..1
+    const y = yn * (H * 0.5);
+    let xOff = 0, bulgeZ = 0;
+    if (simMode === 'buckling') {
+      xOff = 0;
+      bulgeZ = (1 - yn * yn) * 0.22 * (0.6 + 0.4 * Math.sin(animT * 1.6));
+    } else if (simMode === 'bulging') {
+      const m = hasAnchor ? 0.035 : 0.14;
+      bulgeZ = 0;
+      slices.push({ y, yn, bendZ: 0, flatBulge: (1 - yn * yn) * m * (hbRatio / 3) * (0.65 + 0.35 * pulse) });
+      continue;
+    }
+    slices.push({ y, yn, bendZ: bulgeZ, flatBulge: 0 });
+  }
+
+  // Generate concrete & AbFRP faces slice by slice using painter's algorithm
+  const faces = [];
+  const addQuad = (v0, v1, v2, v3, fill, stroke, zBias = 0) => {
+    const p0 = proj(...v0), p1 = proj(...v1), p2 = proj(...v2), p3 = proj(...v3);
+    const cz = (p0.z + p1.z + p2.z + p3.z) * 0.25 + zBias;
+    faces.push({ pts: [p0, p1, p2, p3], fill, stroke, cz });
+  };
+
+  for (let i = 0; i < segY; i++) {
+    const s0 = slices[i], s1 = slices[i + 1];
+    const hw = W * 0.5, ht = T * 0.5;
+    // Slight bulging at center Z on front/back faces
+    const zF0 = ht + s0.bendZ + s0.flatBulge;
+    const zF1 = ht + s1.bendZ + s1.flatBulge;
+    const zB0 = -ht + s0.bendZ - s0.flatBulge;
+    const zB1 = -ht + s1.bendZ - s1.flatBulge;
+
+    // Concrete ends (top & bottom slices) vs AbFRP middle wrap
+    const isWrapped = (i >= 1 && i <= segY - 2);
+    const frpAlpha = simMode === 'confinement' ? (0.78 + 0.16 * pulse) : 0.84;
+    const fFront = isWrapped ? `rgba(214, 184, 122, ${frpAlpha})` : '#aeb8bd';
+    const fSide  = isWrapped ? `rgba(189, 158, 98, ${frpAlpha})` : '#8f9aa0';
+    const strokeC = isWrapped ? '#7a5c28' : '#5e6b72';
+
+    // Front (+Z), Back (-Z), Right (+X), Left (-X)
+    const peelOut = (simMode === 'debonding' && !hasAnchor && i >= 2 && i <= 4) ? (0.14 * (0.4 + 0.6 * pulse)) : 0;
+    addQuad([-hw, s0.y, zF0], [hw, s0.y, zF0], [hw, s1.y, zF1], [-hw, s1.y, zF1], '#b8c2c7', '#6c7a82', 0);
+    if (isWrapped) {
+      addQuad([-hw+0.02, s0.y, zF0+0.015+peelOut], [hw-0.02, s0.y, zF0+0.015+peelOut], [hw-0.02, s1.y, zF1+0.015], [-hw+0.02, s1.y, zF1+0.015], fFront, strokeC, -0.02);
+    }
+    addQuad([hw, s0.y, zB0], [-hw, s0.y, zB0], [-hw, s1.y, zB1], [hw, s1.y, zB1], isWrapped ? fFront : '#98a3a8', strokeC, 0);
+    addQuad([hw, s0.y, zF0], [hw, s0.y, zB0], [hw, s1.y, zB1], [hw, s1.y, zF1], fSide, strokeC, 0);
+    addQuad([-hw, s0.y, zB0], [-hw, s0.y, zF0], [-hw, s1.y, zF1], [-hw, s1.y, zB1], fSide, strokeC, 0);
+  }
+  // Top & Bottom caps of concrete wall
+  const sTop = slices[segY], sBot = slices[0], hw = W * 0.5, ht = T * 0.5;
+  addQuad([-hw, sTop.y, ht+sTop.bendZ], [hw, sTop.y, ht+sTop.bendZ], [hw, sTop.y, -ht+sTop.bendZ], [-hw, sTop.y, -ht+sTop.bendZ], '#cbd4d9', '#5e6b72');
+  addQuad([-hw, sBot.y, -ht], [hw, sBot.y, -ht], [hw, sBot.y, ht], [-hw, sBot.y, ht], '#7d888e', '#4c575c');
+
+  faces.sort((a, b) => b.cz - a.cz);
+  faces.forEach(f => drawPoly(f.pts, f.fill, f.stroke, 1));
+
+  // Render woven 0°/90° linen grid lines on front AbFRP region
+  ctx3.strokeStyle = 'rgba(110, 80, 30, 0.35)';
+  ctx3.lineWidth = 0.8;
+  for (let gx = -hw + 0.14; gx < hw - 0.1; gx += 0.18) {
+    const a = proj(gx, slices[1].y, ht + 0.02 + (simMode==='buckling'?0.08:0));
+    const b = proj(gx, slices[segY-1].y, ht + 0.02 + (simMode==='buckling'?0.08:0));
+    ctx3.beginPath(); ctx3.moveTo(a.x, a.y); ctx3.lineTo(b.x, b.y); ctx3.stroke();
+  }
+
+  // FRP Spike Anchors if enabled
+  if (hasAnchor) {
+    const xs = hbRatio >= 2.2 ? [-hw * 0.45, 0, hw * 0.45] : [0];
+    const ys = [-0.35, 0.35];
+    xs.forEach(ax => ys.forEach(ay => {
+      const p = proj(ax, ay, ht + 0.04 + (simMode==='buckling'?0.14:0));
+      ctx3.fillStyle = '#2F5D46'; ctx3.strokeStyle = '#ffffff'; ctx3.lineWidth = 1.5;
+      ctx3.beginPath(); ctx3.arc(p.x, p.y, 5.5, 0, Math.PI * 2); ctx3.fill(); ctx3.stroke();
+    }));
+  }
+
+  // Animated Force / Stress Arrows per mode
+  const bounce = 0.08 * Math.sin(animT * 3);
+  // Axial compression arrows P on top & reaction at bottom
+  drawArrow3D([-hw*0.45, H*0.5+0.42+bounce, 0], [-hw*0.45, H*0.5+0.04, 0], '#ff6b6b', 3);
+  drawArrow3D([0, H*0.5+0.45+bounce, 0], [0, H*0.5+0.04, 0], '#ff6b6b', 3.2);
+  drawArrow3D([hw*0.45, H*0.5+0.42+bounce, 0], [hw*0.45, H*0.5+0.04, 0], '#ff6b6b', 3);
+
+  if (simMode === 'confinement') {
+    const exp = 0.25 + 0.1 * pulse;
+    drawArrow3D([hw, 0, 0], [hw + exp, 0, 0], '#5ce0a0', 2.6);
+    drawArrow3D([-hw, 0, 0], [-hw - exp, 0, 0], '#5ce0a0', 2.6);
+    drawArrow3D([0, 0, ht], [0, 0, ht + exp], '#5ce0a0', 2.6);
+  } else if (simMode === 'bulging' && !hasAnchor) {
+    const exp = 0.28 + 0.14 * pulse;
+    drawArrow3D([0, 0, ht+0.05], [0, 0, ht + exp], '#ffd166', 3);
+    drawArrow3D([0, 0, -ht-0.05], [0, 0, -ht - exp], '#ffd166', 3);
+  } else if (simMode === 'buckling') {
+    // Diagonal crack line bridged by AbFRP
+    const c1 = proj(-hw*0.55, -0.45, ht+0.03), c2 = proj(hw*0.55, 0.45, ht+0.12);
+    ctx3.strokeStyle = '#ff4d4d'; ctx3.lineWidth = 2.2; ctx3.setLineDash([5, 4]);
+    ctx3.beginPath(); ctx3.moveTo(c1.x, c1.y); ctx3.lineTo(c2.x, c2.y); ctx3.stroke();
+    ctx3.setLineDash([]);
+    drawArrow3D([-0.25, 0, ht+0.18], [0.25, 0, ht+0.18], '#5ce0a0', 2.5);
+  }
+
+  // Legend label inside 3D canvas
+  ctx3.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx3.font = 'bold 12px sans-serif';
+  ctx3.fillText(`Beban Tekan P  |  Anyaman AbFRP (0°/90°)  |  h/b = ${hbRatio.toFixed(1).replace('.',',')}  |  Angkur: ${hasAnchor ? 'AKTIF' : 'TIDAK'}`, 14, c3d.height - 14);
+
+  requestAnimationFrame(render3DLoop);
+}
+
+function draw2DCrossSection() {
+  ctx2.clearRect(0, 0, c2d.width, c2d.height);
+  const wMax = 430, hMax = 112;
+  const drawH = Math.min(wMax, hMax * hbRatio);
+  const drawB = drawH / hbRatio;
+  const cx = c2d.width * 0.5, cy = c2d.height * 0.48;
+  const x0 = cx - drawH * 0.5, y0 = cy - drawB * 0.5;
+
+  // Unconfined concrete base (soft red/pink)
+  ctx2.fillStyle = '#FADBD8';
+  ctx2.strokeStyle = '#C07A00';
+  ctx2.lineWidth = 3.5;
+  ctx2.beginPath();
+  ctx2.roundRect(x0, y0, drawH, drawB, 10);
+  ctx2.fill();
+  ctx2.stroke();
+
+  // Parabolic arching zone (confined green core)
+  ctx2.fillStyle = '#A9DFBF';
+  ctx2.beginPath();
+  const spans = hasAnchor ? 2 : 1;
+  const segW = drawH / spans;
+  ctx2.moveTo(x0, y0);
+  for (let s = 0; s < spans; s++) {
+    const sx = x0 + s * segW;
+    ctx2.quadraticCurveTo(sx + segW * 0.5, y0 + Math.min(drawB * 0.42, segW * 0.25), sx + segW, y0);
+  }
+  ctx2.lineTo(x0 + drawH, y0 + drawB);
+  for (let s = spans - 1; s >= 0; s--) {
+    const sx = x0 + s * segW;
+    ctx2.quadraticCurveTo(sx + segW * 0.5, y0 + drawB - Math.min(drawB * 0.42, segW * 0.25), sx, y0 + drawB);
+  }
+  ctx2.closePath();
+  ctx2.fill();
+
+  if (hasAnchor) {
+    ctx2.strokeStyle = '#074364'; ctx2.lineWidth = 2.5;
+    ctx2.beginPath(); ctx2.moveTo(cx, y0 - 5); ctx2.lineTo(cx, y0 + drawB + 5); ctx2.stroke();
+  }
+
+  ctx2.fillStyle = '#1E2B24'; ctx2.font = 'bold 11px sans-serif'; ctx2.textAlign = 'center';
+  ctx2.fillText('Hijau = Inti Beton Terkekang Efektif (Ae)   |   Merah Muda = Zona Tak Terkekang (Flat-Side)', cx, c2d.height - 10);
+}
+
+update3DKPIs();
+draw2DCrossSection();
+requestAnimationFrame(render3DLoop);
+
+// ==================== TAB 3: LIVE EQUATION SIMULATOR ====================
+const simInputs = ['b','h','fc','n','tf','ef','efu','rc'];
+function runSimulator() {
+  const b   = +document.getElementById('s_b').value;
+  const h   = +document.getElementById('s_h').value;
+  const fc  = +document.getElementById('s_fc').value;
+  const n   = +document.getElementById('s_n').value;
+  const tf  = +document.getElementById('s_tf').value;
+  const EfG = +document.getElementById('s_ef').value;
+  const Ef  = EfG * 1000; // MPa
+  const efu = +document.getElementById('s_efu').value;
+  const rc  = +document.getElementById('s_rc').value;
+
+  document.getElementById('v_b').textContent = `${b} mm`;
+  document.getElementById('v_h').textContent = `${h} mm`;
+  document.getElementById('v_fc').textContent = `${fc} MPa`;
+  document.getElementById('v_n').textContent = `${n} lapis`;
+  document.getElementById('v_tf').textContent = `${tf.toFixed(2).replace('.',',')} mm`;
+  document.getElementById('v_ef').textContent = `${EfG.toFixed(1).replace('.',',')} GPa`;
+  document.getElementById('v_efu').textContent = efu.toFixed(4).replace('.',',');
+  document.getElementById('v_rc').textContent = `${rc} mm`;
+
+  const bMin = Math.min(b, h), hMax = Math.max(b, h), hb = hMax / bMin;
+  const D = Math.sqrt(bMin*bMin + hMax*hMax);
+  const Ag = bMin * hMax;
+  const rhog = 0.01;
+  const AeAc = Math.max(0.01, (1 - (((bMin/hMax)*Math.pow(Math.max(0,hMax-2*rc),2) + (hMax/bMin)*Math.pow(Math.max(0,bMin-2*rc),2))/(3*Ag)) - rhog) / (1 - rhog));
+  const ka = AeAc * Math.pow(bMin / hMax, 2);
+  const kb = AeAc * Math.pow(hMax / bMin, 0.5);
+  const efe = 0.55 * efu;
+  const fl = (2 * Ef * n * tf * efe) / D;
+  const flfc = fl / fc;
+  const fcc = fc + 0.95 * 3.3 * ka * fl;
+  const gain = ((fcc - fc) / fc) * 100;
+  const ec = 0.002;
+  const eccu = Math.min(0.01, ec * (1.50 + 12 * kb * flfc * Math.pow(efe / ec, 0.45)));
+  const efdRaw = 0.41 * Math.sqrt(fc / (n * Ef * tf));
+  const efd = Math.min(efdRaw, 0.9 * efu);
+  const Le = 23300 / Math.pow(n * tf * Ef, 0.58);
+  const ldf = Math.sqrt((n * Ef * tf) / Math.sqrt(fc));
+
+  document.getElementById('o_hb').textContent = hb.toFixed(2).replace('.',',');
+  document.getElementById('o_D').textContent = D.toFixed(1).replace('.',',');
+  document.getElementById('o_ae').textContent = AeAc.toFixed(3).replace('.',',');
+  document.getElementById('o_ka').textContent = ka.toFixed(3).replace('.',',');
+  document.getElementById('o_kb').textContent = kb.toFixed(3).replace('.',',');
+  document.getElementById('o_fl').textContent = `${fl.toFixed(2).replace('.',',')} MPa`;
+  document.getElementById('o_flfc').textContent = flfc.toFixed(3).replace('.',',');
+  document.getElementById('o_fcc').textContent = `${fcc.toFixed(1).replace('.',',')} MPa (+${gain.toFixed(1).replace('.',',')}%)`;
+  document.getElementById('o_eccu').textContent = eccu.toFixed(4).replace('.',',');
+  document.getElementById('o_efd').textContent = efd.toFixed(4).replace('.',',');
+  document.getElementById('o_le').textContent = `${Le.toFixed(1).replace('.',',')} mm`;
+  document.getElementById('o_ldf').textContent = `${ldf.toFixed(1).replace('.',',')} mm`;
+
+  let alerts = '';
+  if (hb > 2.0) {
+    alerts += `<div class="alert-box alert-warn"><strong>Celah Riset Terdeteksi (h/b = ${hb.toFixed(2).replace('.',',')} &gt; 2,0):</strong> ACI 440.2R-17 Subbab 12.1.2 menyatakan prediksi rumus kekangan ini belum direkomendasikan tanpa pengujian eksperimental — di sinilah letak kebaruan risetmu!</div>`;
+  } else {
+    alerts += `<div class="alert-box alert-ok"><strong>Geometri h/b ≤ 2,0:</strong> Penampang masih berada dalam batas rasio aspek rekomendasi kolom persegi panjang ACI 440.2R-17.</div>`;
+  }
+  if (flfc < 0.08) {
+    alerts += `<div class="alert-box alert-bad"><strong>Peringatan f<sub>l</sub>/f'<sub>c</sub> = ${flfc.toFixed(3).replace('.',',')} &lt; 0,08:</strong> Kekangan di bawah ambang minimum ACI — beton berisiko mengalami pelunakan pasca-puncak (<em>strain-softening</em>). Tambah jumlah lapis (<i>n</i>) atau gunakan penjangkaran!</div>`;
+  } else {
+    alerts += `<div class="alert-box alert-ok"><strong>Syarat f<sub>l</sub>/f'<sub>c</sub> ≥ 0,08 Terpenuhi (${flfc.toFixed(3).replace('.',',')}):</strong> Kekangan memadai untuk menghasilkan kurva tegangan–regangan yang meningkat/stabil.</div>`;
+  }
+  document.getElementById('calcAlerts').innerHTML = alerts;
+}
+simInputs.forEach(k => document.getElementById('s_' + k).addEventListener('input', runSimulator));
+runSimulator();
+
+// ==================== TAB 4: ALL 23 SOURCES (2015-2025) ====================
+const sources = [
+  { id: 1, cat: 'material', cite: 'Najibunniam (2024)', journal: 'Tesis Magister Agronomi, Faperta UGM',
+    diff: 'Satu-satunya studi budidaya agroforestri abaka di Jawa (Ngawi) di bawah tegakan jati.',
+    key: 'Naungan tegakan mengubah iklim mikro → berdampak langsung pada dimensi batang semu & produktivitas serat.',
+    taken: 'Narasi variasi morfologi & sumber bahan baku abaka lokal Indonesia (Subbab 2.1.1 & 2.2).',
+    rel: 'Menjelaskan mengapa kualitas serat lokal (termasuk budidaya UGM) sangat dipengaruhi lingkungan tanam.' },
+  { id: 2, cat: 'material', cite: 'Señeris dkk. (2025)', journal: 'Philippine J. Crop Science, 50(2), 70–79',
+    diff: 'Membandingkan 5 kultivar abaka komersial (Totoo, Negro, dll.) serta pelepah luar vs dalam.',
+    key: 'Kultivar Totoo melampaui standar PNS (35–55 kg/g·m); pelepah luar Negro paling kuat untuk rekayasa berat.',
+    taken: 'Fakta pengaruh genetik kultivar & posisi pelepah pada mutu serat tunggal (Subbab 2.1.1).',
+    rel: 'Menggarisbawahi pentingnya seleksi pelepah & keseragaman benih Talaud/Filipina sebelum ditenun di Klaten.' },
+  { id: 3, cat: 'material', cite: 'Fahri dkk. (2022)', journal: 'Proc. 7th ICSBE (Unhas), 4, 44–51',
+    diff: 'Uji tarik kupon lembar AbFRP (serat abaka Sulawesi + epoksi) mengacu ASTM D3039 vs GFRP.',
+    key: 'Untreated: f_u = 39,7 MPa, E = 3,39 GPa; NaOH 0,5% (30 mnt): 54,9 MPa (+38,3%), E = 4,48 GPa (+32,1%).',
+    taken: 'Data kuantitatif Tabel 2.1, protokol uji kupon ASTM D3039, dan perbandingan regangan AbFRP vs GFRP (68–75%).',
+    rel: 'Acuan utama bila nanti Lab Struktur melakukan uji tarik kupon lembar anyam AbFRP UGM.' },
+  { id: 4, cat: 'material', cite: 'Fakhruddin dkk. (2024)', journal: 'ETASR, 14(6), 18955–18960',
+    diff: 'Menguji serat tunggal DAN laminat AbFRP sekaligus; mengungkap efek paradoks perlakuan NaOH.',
+    key: 'Serat tunggal naik 977,8 → 1.978,6 MPa; tapi laminat NaOH turun 78,1 → 67,3 MPa (E naik 14,9 → 18,5 GPa).',
+    taken: 'Tabel 2.1 serta argumen hati-hati perlakuan alkali agar tidak memicu kerapuhan/void (Subbab 2.1.1 & 3.2).',
+    rel: 'Dasar diskusi ke Pak Angga apakah kain anyam Klaten perlu dicuci NaOH atau dipakai untreated.' },
+  { id: 5, cat: 'material', cite: 'Effiong dan Ede (2022)', journal: 'Materials, 15(17), 5848',
+    diff: 'Tinjauan sistematis 83 studi NFRP (EB & NSM) lengkap dengan perbandingan energi produksi & mode gagal.',
+    key: 'Embodied energy serat alam 2,5–4,2 MJ/kg vs kaca 13–32 & karbon 183–286 MJ/kg; delaminasi mode gagal dominan.',
+    taken: 'Narasi keberlanjutan Bab I & 2.1.1, penjelasan sifat hidrofilik serat, serta mode kegagalan EB-NFRP (Subbab 3.3.3).',
+    rel: 'Memperkuat urgensi lingkungan & alasan perlunya pendekatan konservatif faktor C_E untuk AbFRP.' },
+  { id: 6, cat: 'bond', cite: 'Chen dkk. (2020)', journal: 'J. Cleaner Production, 263, 121572',
+    diff: 'Uji 10 balok RC (flax & woven jute vs CFRP) + analisis biaya & LCA; menyoroti masalah serapan epoksi kain anyam.',
+    key: '4 lapis NFRP (+34,4% & +54,9%) ungguli CFRP 2 lapis (+28,2%); woven serap ~70% volume epoksi saat wet layup.',
+    taken: 'Tabel 2.1, bukti modulus dekat beton menekan IC-debonding, dan peringatan wajib pressing saat wet layup.',
+    rel: 'Sangat relevan karena kain AbFRP Klaten juga berbentuk anyaman (woven plain linen) yang butuh kontrol epoksi!' },
+  { id: 7, cat: 'bond', cite: 'Saidi dkk. (2023a)', journal: 'Results in Engineering, 18, 101124',
+    diff: 'Uji kuat lekat tarik langsung pada 22 blok beton (celah retak tengah) variasi abaka rapat/renggang & 3 resin.',
+    key: 'Menambah dari 1 → 2 lapis menaikkan kuat lekat 118%–350%, dan 3 lapis naik 312%–400%.',
+    taken: 'Data kuantitatif lekatan antarmuka AbFRP–beton pada Subbab 2.1.2 & Tabel 2.2.',
+    rel: 'Menentukan target variasi jumlah lapis (1–3 lapis) dan kerapatan anyaman AbFRP pada dinding.' },
+  { id: 8, cat: 'bond', cite: 'Paranoan dkk. (2025)', journal: 'ETASR, 15(5), 27761–27767',
+    diff: 'Uji geser lekatan (kurva tegangan–slip τ–s) khusus membandingkan 2 jenis resin epoksi pada AbFRP vs GFRP.',
+    key: 'Spesifikasi resin epoksi mengontrol kuat geser puncak, kekakuan slip, dan mode concrete detachment.',
+    taken: 'Pembahasan mekanisme transfer geser antarmuka & kegagalan adhesif (Subbab 2.1.2 & 3.3.3).',
+    rel: 'Mengingatkan bahwa memilih merek/viskositas epoksi yang tepat sama pentingnya dengan kekuatan serat abaka.' },
+  { id: 9, cat: 'bond', cite: 'Yinh dkk. (2021)', journal: 'Case Stud. Constr. Mater., 15, e00653',
+    diff: 'Membandingkan epoksi vs poliester serta efek penjangkaran mekanis pada silinder & balok NFRP sisal.',
+    key: 'Kuat tekan silinder naik ~83%; di balok, epoksi+angkur (+67,85%) >> tanpa angkur (+19,21%).',
+    taken: 'Bukti keunggulan resin epoksi atas poliester & pentingnya angkur mencegah premature debonding (Subbab 2.1.2 & 3.3.3).',
+    rel: 'Dasar pemilihan epoksi (bukan poliester) dan pertimbangan angkur pada sisi datar dinding.' },
+  { id: 10, cat: 'bond', cite: 'Saidi dkk. (2022)', journal: 'Aceh Int. J. Sci. Technol., 11(2), 155–164',
+    diff: 'Perkuatan geser 4 balok RC dengan strip AbFRP 1–2 lapis (1,1 & 2,2 mm) + pemodelan FEM ATENA V534.',
+    key: '1 lapis vertikal +9,74% vs 2 lapis +9,93% (selisih tipis karena debonding antar-lapis akibat penetrasi epoksi kurang penuh).',
+    taken: 'Properti input AbFRP (E=2.628,5 MPa; f_t=54,58 MPa; ν=0,21) di Tabel 2.1 & catatan risiko delaminasi multi-lapis.',
+    rel: 'Peringatan teknis saat menempel 2–3 lapis AbFRP di dinding: setiap lapis wajib dijenuhkan epoksi merata.' },
+  { id: 11, cat: 'bond', cite: 'Salvana dkk. (2022)', journal: 'J. Arsip Rekayasa Sipil & Perencanaan, 5(1), 8–15',
+    diff: 'Menguji efek variasi lebar strip bungkus penuh AbFRP (2,5; 5; dan 7,5 cm) pada geser balok RC.',
+    key: 'Strip lebar 7,5 cm mengubah mode keruntuhan dari gagal geser getas menjadi gagal lentur daktail.',
+    taken: 'Bukti pengaruh rasio cakupan/lebar AbFRP terhadap daktilitas elemen beton (Subbab 2.1.2 & Tabel 2.2).',
+    rel: 'Membantu menentukan apakah dinding cukup ditempel strip parsial atau cakupan penuh.' },
+  { id: 12, cat: 'bond', cite: 'Saidi dkk. (2023b)', journal: 'Aceh Int. J. Sci. Technol., 12(1), 79–86',
+    diff: 'Studi kekangan tekan silinder beton menggunakan jaket NFRP abaka variasi kerapatan serat & 1–3 lapis.',
+    key: 'Kuat tekan beton terkekang abaka meningkat hingga 34,73% pada konfigurasi optimum 3 lapis rapat.',
+    taken: 'Bukti eksperimental kekangan tekan serat abaka Indonesia pada Subbab 2.1.2 & Tabel 2.2.',
+    rel: 'Menjadi pembanding langsung: abaka sukses mengekang silinder 34,7%, kini diuji pada geometri dinding!' },
+  { id: 13, cat: 'bond', cite: 'Hidayat dkk. (2025)', journal: 'Proc. 6th AISCE / Atlantis Press',
+    diff: 'Perbaikan kolom RC persegi (200×200×600 mm) retak lentur dengan injeksi + balutan NFRP abaka di bawah beban aksial & siklik.',
+    key: 'Beban puncak naik +13,5% (102 → 116 kN), fleksibilitas +10%, dan disipasi energi naik +129%.',
+    taken: 'Bukti kemampuan NFRP abaka di bawah kombinasi beban tekan aksial + siklik (Subbab 2.1.2 & Tabel 2.2).',
+    rel: 'Menunjukkan potensi luar biasa AbFRP dalam mendisipasi energi pada elemen tekan vertikal.' },
+  { id: 14, cat: 'wall', cite: 'Popescu dkk. (2015)', journal: 'Engineering Structures, 89, 172–190',
+    diff: 'Kajian pustaka menyeluruh perilaku dinding beton bertulang sebagai elemen tekan & perkuatan FRP-nya.',
+    key: 'Memetakan interaksi crushing, out-of-plane buckling, dan plate action pada dinding solid vs berbukaan.',
+    taken: 'Klasifikasi mekanika keruntuhan dinding tekan (Subbab 2.1.3 & 3.1).',
+    rel: 'Memberi kerangka konsep mekanis dasar tentang bagaimana dinding beton berperilaku saat ditekan.' },
+  { id: 15, cat: 'wall', cite: 'Lima dkk. (2016)', journal: 'Struct. Des. Tall Spec. Build., 25, 759–784',
+    diff: 'Menguji secara sistematis variasi orientasi serat FRP (0°, 90°, 45°) pada panel dinding RC aksi satu arah & dua arah.',
+    key: 'Orientasi serat yang memotong arah retak tarik utama memberi efisiensi tertinggi & menekan lendutan keluar bidang.',
+    taken: 'Pembahasan pengaruh arah serat pada dinding tekan (Subbab 2.1.3 & Tabel 2.2).',
+    rel: 'Dasar pertimbangan arah pemasangan anyaman linen AbFRP (0°/90° lurus vs diputar ±45°).' },
+  { id: 16, cat: 'wall', cite: 'Lima dkk. (2020)', journal: 'Structures, 24, 253–265',
+    diff: 'Lanjutan Lima (2016) yang merumuskan grafik desain (design chart) dinding RC berpenguat CFRP aksi satu arah.',
+    key: 'Menyediakan metode parametrik prediksi kapasitas aksial dinding berdasarkan rasio kelangsingan & bukaan.',
+    taken: 'Acuan penyusunan model evaluasi & grafik perbandingan di Subbab 2.1.3 & 2.2.',
+    rel: 'Membantu menyusun skema setup uji tekan dinding satu arah (one-way pinned-pinned) jika dipilih.' },
+  { id: 17, cat: 'wall', cite: 'Triantafillou dkk. (2016)', journal: 'Materials and Structures, 49(1–2), 651–664',
+    diff: 'Menguji tekan aksial kolom menyerupai dinding (h/b = 3 & 4) dengan variasi heavy FRP spike anchors & lapis sudut.',
+    key: 'Sisi datar mengalami flat-side bulging; spike anchors hampir menggandakan efektivitas kekangan & menahan strain-softening.',
+    taken: 'Penjelasan mekanisme flat-side bulging & efek penjangkaran melintang (Subbab 2.1.3 & 3.3.1).',
+    rel: 'Acuan paling krusial bila dinding solid tanpa bukaan dibungkus penuh di bawah uji tekan aksial.' },
+  { id: 18, cat: 'wall', cite: 'Popescu dkk. (2017)', journal: 'J. Compos. Constr. (ASCE), 21(3), 04016106',
+    diff: 'Uji tekan eksentris dinding RC aksi pelat dua arah (two-way) dengan pemantauan Digital Image Correlation (DIC).',
+    key: 'FRP + spike anchors naikkan kapasitas +34%–50% (bukaan 25%, memulihkan 85–94,8% solid) & +13%–27% (bukaan 50%).',
+    taken: 'Data kuantitatif efektivitas kekangan + angkur pada skala dinding penuh (Subbab 2.1.3 & Tabel 2.2).',
+    rel: 'Inspirasi metode pengamatan regangan penuh (DIC/strain gauge) dan detail ujung angkur.' },
+  { id: 19, cat: 'wall', cite: 'Di Luccio dkk. (2017)', journal: 'Composites Part B, 127, 133–149',
+    diff: 'Satu-satunya studi jurnal Q1 yang menguji NFRP serat alam (Flax-FRP) langsung pada dinding beton bertulang.',
+    key: 'Tekan 90 kN + siklik: strip FFRP (E≈14 GPa, f_u≈120 MPa) naikkan beban lateral +150%, daktilitas +30%, disipasi energi > CFRP!',
+    taken: 'Bukti kelayakan struktural NFRP pada dinding RC di Subbab 2.1.3 & 2.2.',
+    rel: 'Preseden ilmiah paling kuat bahwa serat alam mampu bersaing dengan CFRP untuk perkuatan dinding.' },
+  { id: 20, cat: 'wall', cite: 'Abbas dkk. (2023)', journal: 'Buildings, 13(1), 26',
+    diff: 'Studi terbaru (2023) uji tekan aksial elemen dinding pipih (h/b = 4) menggabungkan balutan FRP, modifikasi sudut, & strip.',
+    key: 'Berbagai skema perkuatan FRP sukses menaikkan kapasitas beban tekan aksial ultimit sebesar +30% hingga +42%.',
+    taken: 'Pembaruan literatur mutakhir pada Subbab 2.1.3, 2.2, & 3.3.1 (menggantikan referensi lama 2013).',
+    rel: 'Memberi tolok ukur target persentase peningkatan beban tekan dinding rasio h/b = 4.' },
+  { id: 21, cat: 'code', cite: 'ACI Committee 440 (2017)', journal: 'ACI 440.2R-17 (Standar Desain Internasional FRP)',
+    diff: 'Kitab rujukan utama perancangan perkuatan beton dengan FRP tempel eksternal.',
+    key: 'Memuat Bab 12 (kekangan + batas h/b > 2,0), Subbab 13.7 (dinding geser), Pers. debonding & panjang aktif, Tabel 9.4 (C_E).',
+    taken: 'Dasar 16 persamaan di Bab III (Pers. 3.3–3.18), Tabel 3.1, serta celah riset utama Subbab 2.2.',
+    rel: 'Seluruh hasil eksperimen dinding AbFRP nanti akan dibandingkan/dikalibrasi terhadap persamaan standar ini.' },
+  { id: 22, cat: 'code', cite: 'Badan Standardisasi Nasional (2019)', journal: 'SNI 2847:2019 Persyaratan Beton Struktural',
+    diff: 'Standar nasional Indonesia resmi (adopsi ACI 318) untuk menghitung kapasitas beton sebelum diperkuat.',
+    key: 'Pasal 11.5.3.1 (metode desain sederhana tekan dinding: 0,55 f\'c A_g [1−(kl_c/32h)²]) & Pasal 11.5.4 (geser sebidang).',
+    taken: 'Persamaan (3.1) dan (3.2) pada Subbab 3.1 untuk menentukan kapasitas benda uji kontrol.',
+    rel: 'Tolok ukur kapasitas dasar dinding beton kontrol sebelum dilapisi lembar AbFRP.' },
+  { id: 23, cat: 'code', cite: 'ASTM International (2017)', journal: 'ASTM D3039/D3039M-17',
+    diff: 'Standar uji tarik kupon material komposit matriks polimer (laminat FRP/AbFRP).',
+    key: 'Menentukan prosedur uji tarik aksial kupon persegi panjang untuk mendapat f*_fu, ε*_fu, dan modulus kordal E_f.',
+    taken: 'Acuan pengujian tarik kupon pada Subbab 2.1.1, 3.2, dan Lampiran 1.',
+    rel: 'Standar wajib jika Lab Struktur menguji kupon lembar anyam AbFRP Klaten + epoksi di tahap awal.' }
+];
+
+let activeCat = 'all', searchQ = '';
+function renderSources() {
+  const list = sources.filter(s => {
+    const matchCat = (activeCat === 'all' || s.cat === activeCat);
+    const hay = `${s.cite} ${s.journal} ${s.diff} ${s.key} ${s.taken} ${s.rel}`.toLowerCase();
+    return matchCat && hay.includes(searchQ.toLowerCase());
+  });
+  document.getElementById('srcCount').textContent = `Menampilkan ${list.length} dari ${sources.length} sumber terverifikasi`;
+  document.getElementById('srcGrid').innerHTML = list.map(s => `
+    <div class="src-card">
+      <div>
+        <h4>${s.cite}</h4>
+        <div class="src-journal">${s.journal}</div>
+      </div>
+      <div class="src-block"><strong>Pembeda Unik:</strong> ${s.diff}</div>
+      <div class="src-block"><strong>Angka/Temuan Kunci:</strong> ${s.key}</div>
+      <div class="src-block"><strong>Diambil ke Skripsi:</strong> ${s.taken}</div>
+      <div class="src-block"><strong>Relevansi Dinding AbFRP:</strong> ${s.rel}</div>
+    </div>
+  `).join('');
+}
+document.querySelectorAll('.filter-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    activeCat = b.dataset.cat;
+    renderSources();
+  });
+});
+document.getElementById('srcSearch').addEventListener('input', e => { searchQ = e.target.value; renderSources(); });
+renderSources();
+
+// ==================== TAB 5: GLOSARIUM & Q&A ====================
+const gloss = [
+  { term: "Wet Layup", def: "Metode pemasangan FRP di lapangan/lab dengan menempelkan lembaran kain serat kering langsung di atas beton lalu menjenuhkannya dengan resin epoksi cair sampai mengeras menyatu." },
+  { term: "Debonding", def: "Lepasnya/terkelupasnya lembar komposit FRP dari permukaan beton sebelum kekuatan tarik seratnya habis terpakai. Musuh utama perkuatan eksternal!" },
+  { term: "Passive Confinement", def: "Kekangan yang baru aktif bekerja setelah beton ditekan cukup kuat hingga mulai retak mikro dan memuai ke samping, sehingga menarik jaket AbFRP." },
+  { term: "Flat-Side Bulging", def: "Fenomena melendutnya sisi datar dinding yang lebar ke arah luar saat ditekan, membuat jaket FRP di bagian tengah sisi datar kurang efektif mengekang beton." },
+  { term: "Arching Action", def: "Pola distribusi tegangan kekangan efektif (Ae) pada penampang persegi panjang yang membentuk 4 lengkungan parabola berpusat di sudut beton." },
+  { term: "Strain-Softening", def: "Penurunan kapasitas beban secara tajam setelah puncak tercapai. Dicegah dalam ACI 440.2R-17 dengan menjaga rasio kekangan fl / f'c ≥ 0,08." },
+  { term: "Micro-Buckling", def: "Tekuk lokal serat-serat tipis di dalam matriks epoksi saat menerima tekan langsung—alasan FRP dilarang dihitung sebagai tulangan tekan." },
+  { term: "Gross-Laminate Area", def: "Luas penampang total komposit (tebal kain + epoksi × lebar). Membuat nilai kuat tarik MPa tampak lebih kecil (40–78 MPa) dibanding serat tunggal, tapi gaya total (ffu·Af) tetap sah di desain." },
+  { term: "Pull-Off Strength", def: "Uji tarik cabut tegak lurus permukaan beton (syarat ACI ≥ 1,4 MPa) untuk memastikan mutu permukaan beton cukup kuat menahan tempelan FRP." },
+  { term: "Plate Action", def: "Perilaku dinding beton yang melentur secara dua arah seperti pelat tipis saat menerima beban tekan eksentris atau lateral." },
+  { term: "Crack Bridging", def: "Kemampuan serat AbFRP menjembatani celah retak beton sehingga menahan pelebaran retak dan menunda kehancuran getas." },
+  { term: "Embodied Energy", def: "Total energi yang dihabiskan untuk memproduksi material dari alam sampai siap pakai (MJ/kg). Serat alam hanya ~2,5–4,2 MJ/kg!" }
+];
+document.getElementById('flashGrid').innerHTML = gloss.map(g => `
+  <div class="flashcard" onclick="this.classList.toggle('flipped')">
+    <div>
+      <div class="term">${g.term}</div>
+      <div class="def">${g.def}</div>
+    </div>
+    <div class="hint">Klik untuk lihat penjelasan santai →</div>
+  </div>
+`).join('');
+
+const qas = [
+  { q: "1. Di ACI 440.2R-17 Subbab 4.3.2 FRP dilarang dipakai sebagai tulangan tekan. Kenapa AbFRP malah dipasang di dinding yang diuji tekan?",
+    a: "Benar, serat AbFRP tidak memikul tekan aksial langsung karena berisiko micro-buckling. Namun saat dinding ditekan, beton memuai ke samping (efek Poisson), mengalami lentur keluar bidang, dan retak belah. Di ketiga momen itulah lembar AbFRP bekerja menahan GAYA TARIK tidak langsung (passive confinement, penahan tekuk, dan crack bridging)." },
+  { q: "2. Kenapa kuat tarik serat tunggal abaka ~978–1.979 MPa, tapi di Tabel 2.1 lembar AbFRP cuma 39,7–78,1 MPa?",
+    a: "Karena penyebut luas penampangnya berbeda. Serat tunggal hanya menghitung luas penampang murni satu helai serat, sedangkan laminat AbFRP berbasis gross-laminate area mencakup matriks resin epoksi dan celah anyaman. Menurut ACI 440.2R-17 Subbab 4.3.1, keduanya sah dipakai asalkan konsisten karena gaya tarik total (f_fu · A_f) identik." },
+  { q: "3. Apa justifikasi terkuat kalau perkuatan dinding dengan AbFRP ini layak jadi skripsi?",
+    a: "Ada 3 gap yang bertemu: (a) riset AbFRP di Indonesia baru sampai kupon (Fahri 2022; Fakhruddin 2024), lekatan blok (Saidi 2023a; Paranoan 2025), silinder/kolom kecil (Saidi 2023b; Hidayat 2025), dan balok (Saidi 2022); (b) riset dinding FRP/NFRP didominasi CFRP (Triantafillou 2016; Popescu 2017; Abbas 2023) dan flax Eropa (Di Luccio 2017); (c) ACI 440.2R-17 Subbab 12.1.2 secara eksplisit mensyaratkan uji eksperimental untuk penampang h/b > 2,0." },
+  { q: "4. Kenapa dinding dengan rasio aspek h/b > 2,0 jauh lebih sulit dikekang dibanding kolom silinder?",
+    a: "Sesuai Persamaan (3.10), faktor efisiensi bentuk κ_a sebanding dengan (b/h)². Jika h/b = 3 atau 4, nilai κ_a anjlok di bawah 10% karena sisi datar dinding melendut keluar (flat-side bulging) dan efek kekangan parabola (arching action) hanya terbentuk di area sudut." },
+  { q: "5. Apa risiko teknis terbesar saat memasang lembar anyaman AbFRP Klaten secara wet layup di lab?",
+    a: "Ada dua: (1) kain anyam menyerap ~70% volume epoksi (Chen dkk., 2020), jadi butuh penekanan (pressing) saat curing agar tidak terlalu tebal dan lemah; (2) pada konfigurasi ≥ 2 lapis, penetrasi epoksi yang kurang merata bisa memicu debonding antar-lapisan seperti yang dialami Saidi dkk. (2022)." },
+  { q: "6. Bagaimana cara mencegah pengelupasan dini (premature debonding) pada sisi datar dinding?",
+    a: "Pertama, pastikan substrat memenuhi syarat ACI (f'_c ≥ 17 MPa, permukaan dikasarkan, sudut dibulatkan r_c ≥ 13 mm). Kedua, pilih spesifikasi resin epoksi yang cocok (Paranoan dkk., 2025). Ketiga, pasang simetris dua sisi / full wrap, dan pertimbangkan angkur mekanis (FRP spike anchors) yang menurut Triantafillou dkk. (2016) hampir menggandakan efektivitas kekangan." },
+  { q: "7. Apakah kain anyam abaka harus diberi perlakuan NaOH 0,5% dulu?",
+    a: "Masih jadi poin diskusi dengan Pak Angga. Fahri dkk. (2022) mencatat NaOH 0,5% (30 menit) menaikkan kuat tarik laminat +38,3% dan modulus +32,1%, tapi Fakhruddin dkk. (2024) menemukan perlakuan alkali berpotensi menurunkan kuat tarik laminat (78,1 → 67,3 MPa) jika memicu kerapuhan atau void epoksi." },
+  { q: "8. Mengapa di Bab III kita tetap mencantumkan rumus batas debonding (ε_fd) dan panjang aktif (L_e) meski modulus AbFRP kecil?",
+    a: "Justru Persamaan (3.16) dan (3.17) membuktikan secara matematis keunggulan NFRP/AbFRP! Karena kekakuan aksial (n E_f t_f) lebih kecil dari CFRP, nilai ε_fd dan L_e lebih besar — menjelaskan temuan eksperimental Chen dkk. (2020) bahwa NFRP lebih jarang mengalami IC-debonding mendadak." },
+  { q: "9. Kenapa referensi di Bab II–III tidak ada yang dari tahun 1990-an atau 2000-an?",
+    a: "Sesuai saran pemutakhiran pustaka agar state of the art lebih segar, seluruh persamaan klasik (Lam & Teng 2003; Teng 2003; Khalifa 1998) dirujuk langsung melalui kodifikasi resminya di ACI 440.2R-17 (2017) & SNI 2847:2019 (2019), sehingga seluruh 23 pustaka murni terbitan 2015–2025." },
+  { q: "10. Mengapa harus ada 5 pertanyaan di akhir paparan progres ke Pak Angga?",
+    a: "Karena Bab IV (Metode Penelitian) dan Bab I tidak boleh dikarang sendiri: dimensi benda uji, jenis alat uji (tekan konsentris/eksentris/diagonal), perlu tidaknya angkur, variasi lapis, dan uji kupon ASTM D3039 harus dikunci sesuai kapasitas UTM/loading frame Lab Struktur DTSL dan kesepakatan pembimbing." }
+];
+document.getElementById('qaList').innerHTML = qas.map((q, idx) => `
+  <div class="qa-item ${idx === 0 ? 'open' : ''}">
+    <button class="qa-q" onclick="this.parentElement.classList.toggle('open')">
+      <span>${q.q}</span><span>▾</span>
+    </button>
+    <div class="qa-a">${q.a}</div>
+  </div>
+`).join('');
+</script>
+</body>
+</html>
